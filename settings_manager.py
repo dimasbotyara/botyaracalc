@@ -4,11 +4,11 @@ Saves/loads configuration and history to JSON file.
 """
 
 import json
-import os
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass, asdict, fields
 from pathlib import Path
 from typing import List, Optional
 
+from paths import ensure_config_dir, get_config_dir, migrate_legacy_config
 from translations import Language
 
 
@@ -38,11 +38,14 @@ class SettingsManager:
         Initialize settings manager.
 
         Args:
-            config_dir: Directory for config file. If None, uses script directory.
+            config_dir: Directory for config file. If None, uses the
+                OS config directory (see paths.get_config_dir) and
+                migrates a legacy config from the project root if present.
         """
         if config_dir is None:
-            # Use script directory
-            self.config_dir = Path(__file__).parent
+            # OS config dir (NOT the project root / install dir)
+            migrate_legacy_config()
+            self.config_dir = ensure_config_dir()
         else:
             self.config_dir = Path(config_dir)
 
@@ -58,7 +61,10 @@ class SettingsManager:
         try:
             with open(self.config_file, 'r', encoding='utf-8') as f:
                 data = json.load(f)
-                self.settings = AppSettings(**data)
+                # Ignore unknown keys so newer/older configs don't break loading
+                known = {f.name for f in fields(AppSettings)}
+                filtered = {k: v for k, v in data.items() if k in known}
+                self.settings = AppSettings(**filtered)
         except Exception as e:
             print(f"Failed to load settings: {e}")
             self.settings = AppSettings()
@@ -66,6 +72,7 @@ class SettingsManager:
     def save(self):
         """Save settings to file."""
         try:
+            self.config_file.parent.mkdir(parents=True, exist_ok=True)
             with open(self.config_file, 'w', encoding='utf-8') as f:
                 json.dump(asdict(self.settings), f, indent=2, ensure_ascii=False)
         except Exception as e:

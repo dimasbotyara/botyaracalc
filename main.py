@@ -4,7 +4,6 @@ Main entry point with menu bar and application window.
 """
 
 import sys
-from pathlib import Path
 
 from PyQt5.QtWidgets import (QApplication, QMainWindow, QMenuBar, QMenu,
                              QAction, QMessageBox, QFileDialog)
@@ -13,10 +12,12 @@ from PyQt5.QtGui import QIcon, QKeySequence
 
 from calculator_widget import CalculatorWidget
 from language_dialog import show_language_dialog
+from paths import get_resource_path
 from settings_manager import get_settings
 from translations import set_language, t, get_current_language, Language
 from styles import get_theme
 from config import WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT
+from version import __version__
 
 
 class CalculatorWindow(QMainWindow):
@@ -29,7 +30,7 @@ class CalculatorWindow(QMainWindow):
         self.theme = get_theme()
 
         # Check if first launch (show language dialog)
-        if not Path(self.settings.config_file).exists():
+        if not self.settings.config_file.exists():
             self._show_language_selection()
         else:
             # Load saved language
@@ -52,8 +53,9 @@ class CalculatorWindow(QMainWindow):
         self.setWindowTitle(t("app_title"))
         self.setMinimumSize(WINDOW_MIN_WIDTH, WINDOW_MIN_HEIGHT)
 
-        # Try to set window icon (if exists)
-        icon_path = Path(__file__).parent / "icon.png"
+        # Try to set window icon (if exists). Works both in dev mode
+        # and in PyInstaller builds (see paths.get_resource_path).
+        icon_path = get_resource_path("icon.png")
         if icon_path.exists():
             self.setWindowIcon(QIcon(str(icon_path)))
 
@@ -352,7 +354,7 @@ class CalculatorWindow(QMainWindow):
 
     def _show_about(self):
         """Show about dialog."""
-        about_text = t("about_text")
+        about_text = f"{t('about_text')}\n\nVersion {__version__}"
 
         QMessageBox.about(self, t("menu_about"), about_text)
 
@@ -375,9 +377,9 @@ def main():
     app = QApplication(sys.argv)
 
     # Set application metadata
-    app.setApplicationName("Calculator")
-    app.setApplicationVersion("2.0")
-    app.setOrganizationName("ModernCalc")
+    app.setApplicationName("botyaracalc")
+    app.setApplicationVersion(__version__)
+    app.setOrganizationName("botyaracalc")
 
     # Use Fusion style for consistent look
     app.setStyle('Fusion')
