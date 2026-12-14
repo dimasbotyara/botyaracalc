@@ -89,8 +89,8 @@ class Translations:
             "dialog_ok": "OK",
             "dialog_cancel": "Cancel",
 
-            # About
-            "about_text": "Modern Calculator v2.0\n\nFeatures:\n• Basic arithmetic\n• Scientific functions\n• History tracking\n• Keyboard support\n• Dark/Light themes",
+            # About (version is appended by main.py from version.__version__)
+            "about_text": "Modern Calculator\n\nFeatures:\n• Basic arithmetic\n• Scientific functions\n• History tracking\n• Keyboard support\n• Dark/Light themes",
         },
 
         Language.RUSSIAN: {
@@ -166,8 +166,8 @@ class Translations:
             "dialog_ok": "ОК",
             "dialog_cancel": "Отмена",
 
-            # About
-            "about_text": "Современный Калькулятор v2.0\n\nВозможности:\n• Базовая арифметика\n• Научные функции\n• История вычислений\n• Поддержка клавиатуры\n• Тёмная/Светлая темы",
+            # About (version is appended by main.py from version.__version__)
+            "about_text": "Современный Калькулятор\n\nВозможности:\n• Базовая арифметика\n• Научные функции\n• История вычислений\n• Поддержка клавиатуры\n• Тёмная/Светлая темы",
         }
     }
 
