@@ -200,6 +200,11 @@ class CalculatorEngine:
         if not self.ALLOWED_PATTERN.match(expression):
             return False
 
+        # Проверка на двойные операторы (кроме унарного минуса)
+        # Запрещаем последовательности вроде "++", "**", "+++" и т.д.
+        if self.DOUBLE_OPERATOR.search(expression):
+            return False
+
         # Проверка скобок
         depth = 0
         for char in expression:

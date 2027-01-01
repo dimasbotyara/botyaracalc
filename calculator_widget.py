@@ -215,17 +215,26 @@ class CalculatorWidget(QWidget):
         """Clear display and expression."""
         self.current_expression = ""
         self.display.clear()
+        self.display.set_expression("")
         self.last_was_equals = False
+        self.last_was_error = False
 
     def _handle_backspace(self):
         """Delete last character."""
-        if self.last_was_equals or self.last_was_error:
+        # After equals, allow editing the result (treat as new input)
+        if self.last_was_error:
             return
 
         current = self.display.get_value()
-        if current:
-            self.current_expression = current[:-1]
+        if current and current not in ("0", ""):
+            if self.last_was_equals:
+                # After equals, backspace edits the result
+                self.current_expression = current[:-1] or "0"
+                self.last_was_equals = False
+            else:
+                self.current_expression = current[:-1]
             self.display.set_value(self.current_expression)
+            self.display.set_expression(self.current_expression)
 
     def _handle_input(self, text: str):
         """
@@ -237,7 +246,7 @@ class CalculatorWidget(QWidget):
         # If last action was equals, start fresh with operators
         if self.last_was_equals:
             if text in DISPLAY_TO_CALC:
-                # Continue with operator
+                # Continue with operator: append to previous result
                 self.current_expression = self.display.get_value() + text
             else:
                 # Start new calculation
@@ -284,6 +293,9 @@ class CalculatorWidget(QWidget):
             negated = self.engine.negate(current)
             self.current_expression = negated
             self.display.set_value(negated)
+            self.display.set_expression(negated)
+            # Reset equals state - negation is a new operation
+            self.last_was_equals = False
 
     def _handle_function(self, func_name: str):
         """
@@ -306,7 +318,9 @@ class CalculatorWidget(QWidget):
             self._add_to_history(expression, result.value)
 
             self.current_expression = result.value
-            self.last_was_equals = True
+            # Function evaluation is a complete operation; reset equals state
+            # so the next operator starts a new expression from the result.
+            self.last_was_equals = False
         else:
             error_msg = self._get_error_message(result.error)
             self.display.show_error(error_msg)
@@ -316,6 +330,7 @@ class CalculatorWidget(QWidget):
         """Handle parenthesis input."""
         self.current_expression += paren
         self.display.set_value(self.current_expression)
+        self.display.set_expression(self.current_expression)
 
     def _add_to_history(self, expression: str, result: str):
         """Add calculation to history."""
@@ -331,6 +346,7 @@ class CalculatorWidget(QWidget):
         """Handle history item selection."""
         self.current_expression = result
         self.display.set_value(result)
+        self.display.set_expression(result)
         self.last_was_equals = False
 
     def _toggle_theme(self):
@@ -413,3 +429,9 @@ class CalculatorWidget(QWidget):
                 self._toggle_history()
             elif key == Qt.Key_T:
                 self._toggle_theme()
+            else:
+                # Pass through unhandled modifier keys
+                super().keyPressEvent(event)
+        else:
+            # Pass through unhandled keys
+            super().keyPressEvent(event)
