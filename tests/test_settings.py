@@ -39,6 +39,29 @@ class TestSettingsManager(unittest.TestCase):
         repo_root = Path(__file__).resolve().parent.parent
         self.assertNotEqual(get_config_dir(), repo_root)
 
+    def test_duplicate_history_is_not_added(self):
+        """Adding the same history item twice should not create duplicates."""
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = SettingsManager(config_dir=Path(tmp))
+            manager.add_to_history("2+2", "4")
+            manager.add_to_history("2+2", "4")  # Duplicate
+            manager.add_to_history("3+3", "6")
+
+            history = manager.get_history()
+            self.assertEqual(len(history), 2)
+            self.assertEqual(history[0], "3+3 = 6")
+            self.assertEqual(history[1], "2+2 = 4")
+
+    def test_duplicate_history_with_different_order(self):
+        """Same calculation with operands in different order is not a duplicate."""
+        with tempfile.TemporaryDirectory() as tmp:
+            manager = SettingsManager(config_dir=Path(tmp))
+            manager.add_to_history("2+3", "5")
+            manager.add_to_history("3+2", "5")  # Different expression
+
+            history = manager.get_history()
+            self.assertEqual(len(history), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

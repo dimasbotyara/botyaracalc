@@ -389,7 +389,14 @@ def main():
     window.show()
 
     # Center window on screen
-    screen_geometry = app.desktop().screenGeometry()
+    # Use primary screen geometry (compatible with Qt5/Qt6)
+    try:
+        screen = app.primaryScreen()
+        screen_geometry = screen.availableGeometry()
+    except AttributeError:
+        # Fallback for older Qt versions
+        screen_geometry = app.desktop().screenGeometry()
+
     x = (screen_geometry.width() - window.width()) // 2
     y = (screen_geometry.height() - window.height()) // 2
     window.move(x, y)

@@ -103,8 +103,8 @@ class SettingsManager:
         """Add calculation to history."""
         history_item = f"{expression} = {result}"
 
-        # Avoid duplicates
-        if self.settings.history and self.settings.history[0] == history_item:
+        # Avoid duplicates anywhere in history
+        if history_item in self.settings.history:
             return
 
         self.settings.history.insert(0, history_item)
